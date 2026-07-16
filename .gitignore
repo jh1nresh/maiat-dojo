@@ -1,0 +1,27 @@
+node_modules
+.next
+.env*
+*.log
+*.patch
+*.diff
+
+# Private specs (strategic/architecture docs — keep local)
+specs/
+
+/src/generated/prisma
+packages/dojo-cli/dist/
+packages/dojo-mcp/dist/
+dev.db
+prisma/dev.db
+/prisma/dev.db*
+prisma/prisma/
+tsconfig.tsbuildinfo
+
+# Foundry artifacts
+contracts/broadcast/
+contracts/cache/
+.gstack/
+.claude/
+.vercel/
+*DIFFERENTIAL_REVIEW_*.md
+DESIGN.md
