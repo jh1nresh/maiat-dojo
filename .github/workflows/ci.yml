@@ -75,3 +75,35 @@ jobs:
 
       - name: Run unit, regression, and fuzz tests
         run: forge test -vv
+
+  release-readiness:
+    if: github.event_name == 'push'
+    needs: [app, contracts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 20
+
+      - name: Write release-readiness receipt
+        run: |
+          node scripts/write-maiat-release-readiness.mjs \
+            --policy config/maiat-release-policy.json \
+            --expected-commit "$GITHUB_SHA" \
+            --repository "$GITHUB_REPOSITORY" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --output "$RUNNER_TEMP/maiat-release-readiness.json"
+          python3 -m json.tool "$RUNNER_TEMP/maiat-release-readiness.json" >/dev/null
+
+      - name: Upload release-readiness receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: maiat-release-readiness-${{ github.sha }}
+          path: ${{ runner.temp }}/maiat-release-readiness.json
+          if-no-files-found: error
+          retention-days: 14
